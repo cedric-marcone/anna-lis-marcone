@@ -1,0 +1,13 @@
+---
+import logos from '../assets/logo/logos.svg?url&no-inline';
+
+interface Props { /** « sceau » : le monogramme au trait légèrement renforcé, pour les petites tailles. */ forme: 'mot' | 'monogramme' | 'sceau'; largeur: number }
+const { forme, largeur } = Astro.props;
+const [symbole, boite] = forme === 'mot' ? ['mot', '0 0 900 72'] : ['monogramme', '-2 -2 484 484'];
+---
+{/* Un seul fichier vectoriel pour tout le site, teinté par la couleur du texte. */}
+<svg class:list={['logo', forme]} viewBox={boite} width={largeur} aria-hidden="true"><use href={`${logos}#${symbole}`} /></svg>
+<style>
+  .logo { display: block; max-width: 100%; height: auto; fill: currentColor; }
+  .logo.sceau { stroke: currentColor; stroke-width: 2.6; }
+</style>

@@ -1,0 +1,18 @@
+---
+import Logo from './Logo.astro';
+import Langue from './Langue.astro';
+import { langueDe, lien, t } from '../lib/langues';
+const langue = langueDe(Astro.url);
+const rubriques = ['collections', 'expositions', 'apropos', 'instagram', 'contact'] as const;
+---
+<footer id="plan">
+  <Logo forme="monogramme" largeur={120} />
+  <nav aria-label={t(langue).piedDePage}><ul>{rubriques.map((r) => <li><a href={lien(langue, r)}>{t(langue)[r]}</a></li>)}<li><Langue forme="longue" /></li></ul></nav>
+</footer>
+<style>
+  footer { display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 72px var(--marge) 40px; background: var(--noir); color: var(--blanc); }
+  nav { width: 100%; }
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 36px; }
+  li > :global(a) { display: block; padding: 10px 0; }
+  li > :global(a:hover) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+</style>

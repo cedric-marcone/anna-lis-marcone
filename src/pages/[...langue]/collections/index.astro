@@ -1,0 +1,18 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Panneau from '../../../components/Panneau.astro';
+import { lireGammes, parLangue } from '../../../lib/contenus';
+import { t } from '../../../lib/langues';
+
+export const getStaticPaths = parLangue;
+const textes = t(Astro.props.langue);
+const gammes = await lireGammes();
+---
+<Base titre={textes.collections} description={textes.collectionsDescription}>
+  <h1 class="titre">{textes.collections}</h1>
+  <div>{gammes.map((g) => <Panneau gamme={g} />)}</div>
+</Base>
+<style>
+  h1 { padding: 64px var(--marge) 56px; text-align: center; }
+  div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+</style>

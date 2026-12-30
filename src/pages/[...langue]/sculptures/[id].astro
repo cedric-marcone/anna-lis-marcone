@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Texte from '../../../components/Texte.astro';
+import Tuile from '../../../components/Tuile.astro';
+import { etiquette, lireSculptures, traduire } from '../../../lib/contenus';
+import { langues, lien, parametre, t } from '../../../lib/langues';
+
+export async function getStaticPaths() {
+  const pieces = await lireSculptures();
+  return langues.flatMap((langue) => pieces.map((piece) => ({ params: { langue: parametre(langue), id: piece.id }, props: { piece, pieces, langue } })));
+}
+const { piece, pieces, langue } = Astro.props;
+const textes = t(langue);
+const { nom, photos, fondBlanc, terre, dimensions, annee } = traduire(piece.data, langue);
+const gamme = await getEntry(piece.data.collection);
+if (!gamme) throw new Error(`Collection inconnue pour la sculpture « ${nom} ».`);
+const { vendue } = piece.data;
+const prix = etiquette(langue, piece.data);
+const nomGamme = traduire(gamme.data, langue).nom;
+const voisines = pieces.filter((p) => p.data.collection.id === gamme.id && p.id !== piece.id);
+const details = [[textes.terre, terre], [textes.dimensions, dimensions], [textes.annee, annee]].filter(([, v]) => v);
+---
+<Base titre={nom} description={textes.sculptureDescription(nom, nomGamme)}>
+  <div class="piece">
+    <div class="photos">
+      {photos.map((p, i) => (
+        <div class:list={['cadre', { fondu: fondBlanc }]}>
+          <Image src={p.src} alt={(langue === 'en' && p.altEn) || p.alt} widths={[520, 800, 1200]} sizes="(max-width: 900px) 100vw, 60vw" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} style={i ? undefined : `view-transition-name:piece-${piece.id}`} />
+        </div>
+      ))}
+    </div>
+    <div class="fiche">
+      <a class="lien gris" href={lien(langue, 'collections', gamme.id)}><span>{nomGamme}</span></a>
+      <h1>{nom}</h1>
+      <div class="texte"><Texte fiche={piece} langue={langue} /></div>
+      <dl>{details.map(([cle, v]) => <div><dt>{cle}</dt><dd>{v}</dd></div>)}</dl>
+      {prix && <p class="prix">{prix}</p>}
+      <a class="bouton" href={`${lien(langue, 'contact')}?${vendue ? 'proche' : 'piece'}=${encodeURIComponent(nom)}`}>{vendue ? textes.demanderProche : textes.demander}</a>
+    </div>
+  </div>
+  {voisines.length > 0 && (
+    <section>
+      <h2 class="titre-moyen">{textes.memeCollection}</h2>
+      <div class="grille">{voisines.map((p) => <Tuile piece={p} />)}</div>
+    </section>
+  )}
+</Base>
+<style>
+  .piece { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+  .photos { display: grid; gap: 2px; }
+  .cadre { background: var(--fond); }
+  .cadre :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .fondu :global(img) { mix-blend-mode: multiply; }
+  .fiche { position: sticky; top: var(--entete); padding: 64px clamp(20px, 5vw, 80px); }
+  h1 { margin: 4px 0 20px; font-size: clamp(44px, 4.2vw, 58px); }
+  .texte { margin-bottom: 32px; font-size: 19px; line-height: 1.6; }
+  .texte :global(p + p) { margin-top: 1em; }
+  dl { margin-bottom: 36px; border-bottom: 1px solid var(--filet); font-size: 17px; }
+  dl div { display: flex; gap: 24px; padding: 12px 0; border-top: 1px solid var(--filet); }
+  dt { flex: 0 0 120px; color: var(--gris); }
+  .prix { margin-bottom: 20px; font-weight: 300; font-size: 28px; line-height: 1.2; }
+  section { padding: 88px 0 40px; }
+  h2 { margin-bottom: 40px; padding: 0 var(--marge); text-align: center; }
+  @media (max-width: 900px) { .piece { grid-template-columns: minmax(0, 1fr); } .fiche { position: static; padding: 40px var(--marge) 24px; } }
+</style>

@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { lireInstagram } from '../lib/instagram';
+import { t, type Langue } from '../lib/langues';
+interface Props { langue: Langue }
+const { langue } = Astro.props;
+const textes = t(langue);
+const { compte, posts } = await lireInstagram(textes.publication);
+const tailles = { widths: [240, 480, 800], sizes: '34vw' };
+---
+<Base titre={textes.instagram} description={textes.instagramDescription}>
+  <div class="tete">
+    <h1 class="titre">Instagram</h1>
+    <a class="lien" href={`https://www.instagram.com/${compte}/`}><span>@{compte}</span></a>
+  </div>
+  <ul>{posts.map(({ image, alt, lien }) => {
+    const vue = typeof image === 'string' ? <Image src={image} alt={alt} inferSize {...tailles} /> : <Image src={image} alt={alt} {...tailles} />;
+    return <li>{lien ? <a href={lien}>{vue}</a> : vue}</li>;
+  })}</ul>
+</Base>
+<style>
+  .tete { padding: 72px var(--marge) 48px; text-align: center; }
+  h1 { margin-bottom: 12px; }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+  a { display: block; }
+  ul :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  ul a:focus-visible { outline-offset: -4px; }
+</style>

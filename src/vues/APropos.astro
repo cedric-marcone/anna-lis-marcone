@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Texte from '../components/Texte.astro';
+import { traduire } from '../lib/contenus';
+import { t, type Langue } from '../lib/langues';
+interface Props { langue: Langue }
+const { langue } = Astro.props;
+const textes = t(langue);
+const page = await getEntry('pages', 'a-propos');
+if (!page) throw new Error('src/content/pages/a-propos.md est introuvable.');
+const { titre, portrait, portraitAlt = textes.portraitAlt } = traduire(page.data, langue);
+---
+<Base titre={textes.apropos} description={textes.aproposDescription}>
+  <div class="page">
+    {portrait ? <Image src={portrait} alt={portraitAlt} widths={[520, 800, 1200]} sizes="(max-width: 800px) 100vw, 45vw" /> : <div class="attente">{textes.portrait}</div>}
+    <div class="texte"><h1>{titre}</h1><Texte fiche={page} langue={langue} /></div>
+  </div>
+</Base>
+<style>
+  .page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px clamp(40px, 6vw, 80px); align-items: end; }
+  .page :global(img), .attente { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .attente { display: grid; place-items: center; padding: 24px; background: var(--fond); color: var(--gris); text-align: center; }
+  h1 { margin-bottom: 32px; font-size: clamp(40px, 5vw, 64px); }
+  .texte { font-size: 21px; line-height: 1.6; }
+  .texte :global(p + p) { margin-top: 1em; }
+  @media (max-width: 800px) { .page { grid-template-columns: minmax(0, 1fr); } }
+</style>

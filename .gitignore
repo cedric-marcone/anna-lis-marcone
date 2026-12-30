@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.zip
+
+# Charte et photos originales : fichiers lourds, à garder hors du dépôt public
+alm_pottery/
+*.HEIC
+*.heic

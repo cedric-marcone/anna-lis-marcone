@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import police300 from '@fontsource/karma/files/karma-latin-300-normal.woff2?url';
+import police400 from '@fontsource/karma/files/karma-latin-400-normal.woff2?url';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { langueDe, t, traduireChemin } from '../lib/langues';
+import { site } from '../site';
+
+interface Props { titre?: string; description?: string; surImage?: 'blanc' | 'noir' }
+const langue = langueDe(Astro.url);
+const textes = t(langue);
+const { titre, description = textes.description, surImage } = Astro.props;
+const titreComplet = titre && titre !== site.nom ? `${titre} | ${site.nom}` : `${site.nom}, ${textes.metier}`;
+---
+<!doctype html>
+<html lang={langue}>
+  <head>
+    <meta charset="utf-8" />
+    {/* Dans la page et non dans la feuille de style : si celle-ci arrive trop tard, Chrome annule la transition. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={langue === 'fr' ? 'fr_FR' : 'en_GB'} />
+    {Astro.site && (['fr', 'en'] as const).map((l) => <link rel="alternate" hreflang={l} href={new URL(l === langue ? Astro.url.pathname : traduireChemin(Astro.url, l), Astro.site)} />)}
+    {site.brouillon && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={police300} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={police400} crossorigin />
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">{textes.allerContenu}</a>
+    <Entete surImage={surImage} />
+    <main id="contenu"><slot /></main>
+    <Pied />
+  </body>
+</html>

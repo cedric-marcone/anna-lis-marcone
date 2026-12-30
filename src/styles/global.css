@@ -1,0 +1,53 @@
+@font-face { font-family: Karma; font-weight: 300; font-display: swap; src: url('@fontsource/karma/files/karma-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: Karma; font-weight: 400; font-display: swap; src: url('@fontsource/karma/files/karma-latin-400-normal.woff2') format('woff2'); }
+
+:root {
+  --noir: #000;
+  --blanc: #fff;
+  --gris: #666;
+  --filet: #dcdcdc;
+  --fond: #f4f4f4;
+  --marge: clamp(20px, 2.4vw, 32px);
+  --entete: 76px;
+  --courbe: cubic-bezier(.2, .7, .1, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; min-height: 100svh; margin: 0; background: var(--blanc); color: var(--noir); font: 400 18px/1.55 Karma, Georgia, serif; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+h1, h2 { font-weight: 300; line-height: 1.1; text-wrap: balance; }
+ul { list-style: none; }
+main { flex: 1; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.titre { font-size: clamp(40px, 6vw, 76px); line-height: 1.05; }
+.titre-moyen { font-size: clamp(30px, 3vw, 38px); }
+.gris { color: var(--gris); }
+.page { max-width: 1200px; margin: 0 auto; padding: 72px var(--marge) 120px; }
+
+.lien { display: inline-block; padding: 12px 0; }
+.lien span { border-bottom: 1px solid currentColor; }
+.lien:hover span { border-color: transparent; }
+
+.bouton { display: block; width: 100%; padding: 19px 32px 16px; border: 1px solid var(--noir); background: var(--noir); color: var(--blanc); line-height: 1.1; text-align: center; transition: background .2s, color .2s; }
+.bouton:hover { background: var(--blanc); color: var(--noir); }
+
+.grille { display: grid; gap: 2px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 46%), 1fr)); }
+
+/* Une seule pièce : la vignette garde une taille raisonnable. */
+.grille:has(> :only-child) { max-width: 620px; margin-inline: auto; }
+
+.evitement { position: absolute; left: -999px; z-index: 10; padding: 12px 20px; background: var(--noir); color: var(--blanc); }
+.evitement:focus { left: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Les transitions entre pages sont activées dans Base.astro. */
+  ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--courbe); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

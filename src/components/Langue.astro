@@ -1,0 +1,8 @@
+---
+import { langueDe, traduireChemin } from '../lib/langues';
+/** Lien vers la même page dans l’autre langue. */
+interface Props { forme: 'courte' | 'longue' }
+const autre = langueDe(Astro.url) === 'fr' ? 'en' : 'fr';
+const nom = { fr: 'Français', en: 'English' }[autre];
+---
+<a href={traduireChemin(Astro.url, autre)} hreflang={autre} lang={autre} aria-label={nom}>{Astro.props.forme === 'courte' ? autre.toUpperCase() : nom}</a>

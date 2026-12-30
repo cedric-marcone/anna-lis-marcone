@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Texte from '../../../components/Texte.astro';
+import Tuile from '../../../components/Tuile.astro';
+import { lireGammes, lireSculptures, traduire } from '../../../lib/contenus';
+import { langues, lien, parametre, t } from '../../../lib/langues';
+
+export async function getStaticPaths() {
+  const gammes = await lireGammes();
+  return langues.flatMap((langue) => gammes.map((gamme) => ({ params: { langue: parametre(langue), id: gamme.id }, props: { gamme, gammes, langue } })));
+}
+const { gamme, gammes, langue } = Astro.props;
+const { nom, image, alt } = traduire(gamme.data, langue);
+const textes = t(langue);
+const pieces = (await lireSculptures()).filter((p) => p.data.collection.id === gamme.id);
+---
+<Base titre={nom} description={textes.collectionDescription(nom)}>
+  <Image class="ouverture" src={image} alt={alt} widths={[640, 1000, 1600]} sizes="max(100vw, 700px)" quality={78} loading="eager" fetchpriority="high" />
+  <div class="tete">
+    <h1>{nom}</h1>
+    {gamme.body && <div class="texte"><Texte fiche={gamme} langue={langue} /></div>}
+    <nav aria-label={textes.collections}><ul>{gammes.map((g) => <li><a href={lien(langue, 'collections', g.id)} aria-current={g.id === gamme.id ? 'page' : undefined}>{traduire(g.data, langue).nomCourt}</a></li>)}</ul></nav>
+  </div>
+  <div class="grille">{pieces.map((p) => <Tuile piece={p} />)}</div>
+</Base>
+<style>
+  .ouverture { width: 100%; height: clamp(360px, 62svh, 640px); object-fit: cover; }
+  .tete { padding: 52px var(--marge) 20px; text-align: center; }
+  h1 { font-size: clamp(38px, 4.4vw, 60px); }
+  .texte { max-width: 36em; margin: 20px auto 0; }
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 36px; margin-top: 12px; }
+  a { display: block; padding: 10px 0; color: var(--gris); }
+  a:hover, a[aria-current] { color: var(--noir); }
+</style>

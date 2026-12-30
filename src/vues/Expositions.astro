@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { lireExpositions, periode, traduire } from '../lib/contenus';
+import { t, type Langue } from '../lib/langues';
+interface Props { langue: Langue }
+const { langue } = Astro.props;
+const textes = t(langue);
+const expos = (await lireExpositions()).map((e) => traduire(e.data, langue));
+---
+<Base titre={textes.expositions} description={textes.expositionsDescription}>
+  <div class="page">
+    <h1 class="titre">{textes.expositions}</h1>
+    {expos.length === 0 && <p>{textes.aucuneExposition}</p>}
+    <ul>{expos.map((data) => (
+      <li>
+        <p class="gris">{periode(langue, data.debut, data.fin)}</p>
+        <h2>{data.lien ? <a href={data.lien}>{data.titre}</a> : data.titre}</h2>
+        <p>{data.lieu}</p>
+      </li>
+    ))}</ul>
+  </div>
+</Base>
+<style>
+  h1 { margin-bottom: 64px; }
+  li { display: grid; grid-template-columns: 220px minmax(0, 1fr) 220px; gap: 12px 48px; align-items: baseline; padding: 32px 0; border-top: 1px solid var(--filet); }
+  h2 { font-size: 32px; line-height: 1.2; }
+  h2 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  @media (max-width: 800px) { li { grid-template-columns: minmax(0, 1fr); } }
+</style>

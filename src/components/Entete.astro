@@ -1,0 +1,86 @@
+---
+import Langue from './Langue.astro';
+import Logo from './Logo.astro';
+import { lireGammes, traduire } from '../lib/contenus';
+import { langueDe, lien, t } from '../lib/langues';
+
+/** Couleur de l’en-tête posé sur une grande image. */
+interface Props { surImage?: 'blanc' | 'noir' }
+const { surImage } = Astro.props;
+const langue = langueDe(Astro.url);
+const textes = t(langue);
+const actuel = (url: string) => (Astro.url.pathname.replace(/\/?$/, '/') === url ? 'page' : undefined);
+const gammes = (await lireGammes()).map((g) => ({ nom: traduire(g.data, langue).nomCourt, url: lien(langue, 'collections', g.id) }));
+const rubriques = (['expositions', 'apropos', 'instagram', 'contact'] as const).map((r) => ({ nom: textes[r], url: lien(langue, r) }));
+---
+<header class:list={['entete', surImage, { image: surImage }]}>
+  <a class="ouvrir" href="#plan" aria-label="Menu" aria-haspopup="dialog">
+    <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M0 1h22M0 9h22" stroke="currentColor" stroke-width="1.3" /></svg>
+    <span>Menu</span>
+  </a>
+  <a class="marque" href={lien(langue, 'accueil')} aria-label={`Anna Lis Marcone, ${textes.accueil}`}><span class="sigle"><Logo forme="sceau" largeur={46} /></span><span class="mot"><Logo forme="mot" largeur={250} /></span></a>
+  <div class="droite"><a class="contact" href={lien(langue, 'contact')}>{textes.contact}</a><Langue forme="courte" /></div>
+</header>
+
+<dialog id="menu" aria-label={textes.menuPrincipal}>
+  <form method="dialog"><button class="fermer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" stroke="currentColor" stroke-width="1.3" /></svg><span>{textes.fermer}</span></button></form>
+  <nav aria-label={textes.menuPrincipal}>
+    <p class="gris"><a href={lien(langue, 'collections')}>{textes.collections}</a></p>
+    <ul class="grand">{gammes.map(({ nom, url }) => <li><a href={url} aria-current={actuel(url)}>{nom}</a></li>)}</ul>
+    <ul class="petit">{rubriques.map(({ nom, url }) => <li><a href={url} aria-current={actuel(url)}>{nom}</a></li>)}</ul>
+  </nav>
+  <div class="sceau"><Logo forme="monogramme" largeur={76} /></div>
+</dialog>
+
+<style>
+  .entete { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--entete); padding: 0 var(--marge); background: var(--blanc); border-bottom: 1px solid #e6e6e6; transition: background .35s, color .35s, border-color .35s; view-transition-name: entete; -webkit-user-select: none; user-select: none; }
+  .entete.image { margin-bottom: calc(-1 * var(--entete)); }
+  .entete.image:not(.pose) { background: transparent; border-color: transparent; }
+  .entete.blanc:not(.pose) { color: var(--blanc); }
+  .ouvrir, .fermer { display: flex; align-items: center; gap: 12px; min-height: 44px; min-width: 44px; justify-self: start; }
+  .marque { display: flex; align-items: center; gap: 16px; }
+  .sigle { flex: none; width: 46px; }
+  .mot { width: 250px; }
+  .droite { display: flex; justify-content: flex-end; gap: 28px; }
+  .droite :global(a) { display: flex; align-items: center; justify-content: flex-end; min-width: 28px; min-height: 44px; }
+  /* Karma se place haut dans sa ligne : on recentre les capitales sur les barres et le logo. */
+  .ouvrir span, .fermer span, .droite { position: relative; top: .17em; }
+  .droite :global(a:hover), .ouvrir:hover span, dialog a:hover, .fermer:hover span, [aria-current] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+
+  dialog { position: fixed; inset: 0 auto 0 0; width: min(440px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--marge) 32px; border: 0; background: var(--blanc); color: var(--noir); overflow-y: auto; translate: -100% 0; transition: translate .5s var(--courbe), overlay .5s allow-discrete, display .5s allow-discrete; }
+  dialog[open] { display: flex; flex-direction: column; translate: 0 0; }
+  dialog::backdrop { background: rgb(0 0 0 / .45); opacity: 0; transition: opacity .4s, overlay .5s allow-discrete, display .5s allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style { dialog[open] { translate: -100% 0; } dialog[open]::backdrop { opacity: 0; } }
+  /* Même hauteur que l’en-tête : « Fermer » prend exactement la place de « Menu ». */
+  dialog form { -webkit-user-select: none; user-select: none; display: flex; align-items: center; flex: none; height: calc(var(--entete) - 1px); margin-bottom: 28px; }
+  .grand a { display: block; padding: 8px 0; font-weight: 300; font-size: 30px; line-height: 1.2; }
+  .petit { margin-top: 36px; }
+  .petit a { display: block; padding: 8px 0; font-size: 19px; }
+  .sceau { margin-top: auto; padding-top: 40px; }
+
+  @media (max-width: 720px) {
+    .ouvrir span { display: none; }
+    .entete { grid-template-columns: 44px 1fr 44px; }
+    .droite .contact { display: none; }
+    .droite :global(a) { min-width: 44px; }
+    .marque { gap: 10px; justify-self: center; }
+    .sigle { width: 38px; }
+    .mot { width: min(172px, 100vw - 176px); }
+  }
+  @media (scripting: none) { .entete.image { position: relative; } }
+</style>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+  const entete = document.querySelector<HTMLElement>('.entete')!;
+  entete.querySelector('.ouvrir')!.addEventListener('click', (e) => { e.preventDefault(); menu.showModal(); });
+  menu.addEventListener('click', (e) => { if (e.target === menu) menu.close(); });
+  // Retour arrière du navigateur : la page revient menu fermé.
+  addEventListener('pagehide', () => menu.close());
+
+  const image = entete.classList.contains('image') && document.querySelector('[data-sous-entete]');
+  if (image) {
+    new IntersectionObserver(([e]) => entete.classList.toggle('pose', !e.isIntersecting), { rootMargin: '-76px 0px 0px 0px' }).observe(image);
+  }
+</script>

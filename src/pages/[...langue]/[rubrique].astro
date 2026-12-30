@@ -1,0 +1,20 @@
+---
+import Expositions from '../../vues/Expositions.astro';
+import APropos from '../../vues/APropos.astro';
+import Instagram from '../../vues/Instagram.astro';
+import Contact from '../../vues/Contact.astro';
+import { langues, lien, parametre } from '../../lib/langues';
+
+export function getStaticPaths() {
+  const vues = ['expositions', 'apropos', 'instagram', 'contact'] as const;
+  return langues.flatMap((langue) =>
+    vues.map((vue) => ({
+      params: { langue: parametre(langue), rubrique: lien(langue, vue).split('/').at(-2) },
+      props: { langue, vue },
+    })),
+  );
+}
+const { langue, vue } = Astro.props;
+const Vue = { expositions: Expositions, apropos: APropos, instagram: Instagram, contact: Contact }[vue];
+---
+<Vue langue={langue} />

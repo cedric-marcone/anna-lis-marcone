@@ -1,0 +1,10 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import type { Langue } from '../lib/langues';
+/** Le texte d’une fiche. Sans traduction, le français est affiché et signalé comme tel. */
+interface Props { fiche: CollectionEntry<'sculptures'> | CollectionEntry<'collections'> | CollectionEntry<'pages'>; langue: Langue }
+const { fiche, langue } = Astro.props;
+const anglais = langue === 'en' ? fiche.data.en?.texte?.trim().split(/\n\s*\n/) : undefined;
+const { Content } = await render(fiche);
+---
+{anglais ? anglais.map((p) => <p>{p}</p>) : langue === 'en' ? <div lang="fr"><Content /></div> : <Content />}

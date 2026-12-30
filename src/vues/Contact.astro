@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+import { t, type Langue } from '../lib/langues';
+interface Props { langue: Langue }
+const { langue } = Astro.props;
+const textes = t(langue);
+---
+<Base titre={textes.contact} description={textes.contactDescription}>
+  <div class="page">
+    <h1 class="titre">{textes.contact}</h1>
+    <p class="gris">{textes.invitation}</p>
+    <form method="post" action={site.formulaire || undefined} data-relie={site.formulaire ? 'oui' : 'non'} data-demande={textes.demande} data-demande-proche={textes.demandeProche} data-non-relie={textes.nonRelie} data-envoye={textes.envoye} data-echec={textes.echec}>
+      <input type="hidden" name="langue" value={langue} />
+      <label>{textes.nom}<input name="nom" autocomplete="name" required /></label>
+      <label>{textes.email}<input name="email" type="email" autocomplete="email" required /></label>
+      <label>{textes.message}<textarea name="message" rows="5" required></textarea></label>
+      <button class="bouton">{textes.envoyer}</button>
+      <p role="status"></p>
+    </form>
+  </div>
+</Base>
+<style>
+  .page { max-width: 640px; }
+  h1 { margin-bottom: 16px; }
+  .page > p { font-size: 19px; }
+  form { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 48px; }
+  label { width: 100%; color: var(--gris); font-size: 16px; }
+  input, textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 0; border: 0; border-bottom: 1px solid var(--noir); border-radius: 0; background: none; color: var(--noir); font: 400 20px/1.4 Karma, Georgia, serif; resize: vertical; }
+  .bouton { width: auto; }
+</style>
+<script>
+  const formulaire = document.querySelector('form[data-relie]') as HTMLFormElement;
+  const textes = formulaire.dataset;
+  const statut = formulaire.querySelector('[role=status]')!;
+  const message = formulaire.querySelector('textarea')!;
+  // La fiche transmet le nom de la pièce : « proche » si elle est vendue.
+  const parametres = new URLSearchParams(location.search);
+  const piece = parametres.get('piece') ?? parametres.get('proche');
+  const modele = parametres.has('piece') ? textes.demande! : textes.demandeProche!;
+  if (piece && !message.value) message.value = modele.replace('%s', () => piece.slice(0, 80));
+
+  formulaire.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (formulaire.dataset.relie === 'non') {
+      statut.textContent = textes.nonRelie!;
+      return;
+    }
+    const bouton = formulaire.querySelector('button')!;
+    bouton.disabled = true;
+    try {
+      const r = await fetch(formulaire.action, { method: 'POST', body: new FormData(formulaire), headers: { Accept: 'application/json' } });
+      if (!r.ok) throw new Error(String(r.status));
+      formulaire.reset();
+      statut.textContent = textes.envoye!;
+    } catch {
+      statut.textContent = textes.echec!;
+    } finally {
+      bouton.disabled = false;
+    }
+  });
+</script>

@@ -44,14 +44,20 @@ const sculptures = defineCollection({
 
 const expositions = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/expositions' }),
-  schema: z.object({
-    titre: z.string(),
-    lieu: z.string(),
-    debut: z.coerce.date().optional(),
-    fin: z.coerce.date().optional(),
-    lien: z.url().optional(),
-    en: z.object({ titre: z.string().optional(), lieu: z.string().optional() }).optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      titre: z.string(),
+      lieu: z.string(),
+      /** Une exposition devient « passée » le lendemain de `fin` (ou de `debut` sans date de fin). */
+      debut: z.coerce.date().optional(),
+      fin: z.coerce.date().optional(),
+      lien: z.url().optional(),
+      /** Photos du déroulé, montrées une fois l’exposition passée. La première ouvre la page. */
+      photos: z
+        .array(z.object({ src: image(), alt: z.string(), altEn: z.string().optional(), legende: z.string().optional(), legendeEn: z.string().optional() }))
+        .default([]),
+      en: z.object({ titre: z.string().optional(), lieu: z.string().optional(), texte: z.string().optional() }).optional(),
+    }),
 });
 
 const pages = defineCollection({

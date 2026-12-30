@@ -25,6 +25,15 @@ Tout ce qui se trouve dans `src/assets/provisoire/` est une image de synthèse �
 4. Relancer un build régulièrement pour rafraîchir les posts Instagram.
 5. Passer `brouillon` à `false` dans `src/site.ts` pour autoriser l’indexation.
 
+## Expositions
+
+Un fichier par exposition dans `src/content/expositions/`, avec `debut` et `fin` au format `2027-03-12`.
+
+- Le lendemain de la date de `fin`, l’exposition passe d’elle-même de « À venir » à « Passées », à la prochaine génération du site.
+- Pour raconter une exposition passée, ajouter des `photos:` et un texte sous les `---` : sa page est créée automatiquement. Modèle : `exposition-2.md`.
+- La première photo ouvre la page. Une photo horizontale prend toute la largeur, les verticales vont par deux. `legende` est facultative.
+- Sans photo ni texte, l’exposition reste une simple ligne dans la liste.
+
 ## Prix et pièces vendues
 
 Dans le fichier de la sculpture :

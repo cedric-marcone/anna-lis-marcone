@@ -14,8 +14,10 @@ const { langue } = Astro.props;
 const textes = t(langue);
 const [premiere, ...autres] = await lireGammes();
 const pieces = (await lireSculptures()).filter((p) => p.data.accueil).slice(0, 4);
-const [prochaine] = await lireExpositions();
-const expo = prochaine && traduire(prochaine.data, langue);
+const { aVenir, passees } = await lireExpositions();
+// La prochaine exposition ou, à défaut, la dernière passée.
+const annonce = aVenir[0] ?? passees[0];
+const expo = annonce && traduire(annonce.data, langue);
 ---
 <Base surImage={premiere.data.couleurTexte}>
   <h1 class="cache">{site.nom}, {textes.metier}</h1>

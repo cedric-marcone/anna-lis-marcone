@@ -1,11 +1,24 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { langues, parametre, t, type Langue } from './langues';
 
 export const lireGammes = async () => (await getCollection('collections')).sort((a, b) => a.data.ordre - b.data.ordre);
 export const lireSculptures = async () => (await getCollection('sculptures')).sort((a, b) => a.data.ordre - b.data.ordre);
-/** De la plus récente à la plus ancienne. Sans date : en tête. */
-export const lireExpositions = async () =>
-  (await getCollection('expositions')).sort((a, b) => (b.data.debut?.getTime() ?? Infinity) - (a.data.debut?.getTime() ?? Infinity) || a.id.localeCompare(b.id));
+const JOUR = 86_400_000;
+const instant = (e: CollectionEntry<'expositions'>, sansDate: number) => e.data.debut?.getTime() ?? sansDate;
+const estPassee = ({ data }: CollectionEntry<'expositions'>) => {
+  const derniere = data.fin ?? data.debut;
+  return derniere !== undefined && derniere.getTime() + JOUR <= Date.now();
+};
+/** À venir ou en cours : la plus proche d’abord, sans date à la fin. Passées : la plus récente d’abord. */
+export async function lireExpositions() {
+  const toutes = (await getCollection('expositions')).sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    aVenir: toutes.filter((e) => !estPassee(e)).sort((a, b) => instant(a, 8.64e15) - instant(b, 8.64e15)),
+    passees: toutes.filter(estPassee).sort((a, b) => instant(b, 0) - instant(a, 0)),
+  };
+}
+/** Une exposition passée a sa page dès qu’elle a des photos ou un texte. */
+export const aUnRecit = (e: CollectionEntry<'expositions'>) => e.data.photos.length > 0 || Boolean(e.body?.trim());
 
 /** Les champs d’une fiche dans la langue voulue. Un champ non traduit reste en français. */
 export function traduire<T extends { en?: object }>(data: T, langue: Langue): Omit<T, 'en'> {
@@ -19,7 +32,7 @@ export const parLangue = () => langues.map((langue) => ({ params: { langue: para
 
 /** Rappelle, pendant le build, les textes qui n’ont pas de version anglaise. */
 export async function signalerTraductionsManquantes() {
-  const fiches = [...(await lireGammes()), ...(await lireSculptures()), ...(await getCollection('pages'))];
+  const fiches = [...(await lireGammes()), ...(await lireSculptures()), ...(await getCollection('expositions')), ...(await getCollection('pages'))];
   const manquantes = fiches.filter((f) => f.body?.trim() && !f.data.en?.texte).map((f) => f.filePath ?? f.id);
   if (manquantes.length) console.warn(`Texte anglais manquant (le français sera affiché) :\n  ${manquantes.join('\n  ')}`);
 }

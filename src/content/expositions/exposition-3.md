@@ -1,8 +1,8 @@
 ---
 titre: "[Titre de l’exposition]"
 lieu: "[Lieu, ville]"
-# debut: 2027-03-12
-# fin: 2027-04-30
+debut: 2026-03-06
+fin: 2026-03-29
 # lien: https://…
 en:
   titre: "[Exhibition title]"

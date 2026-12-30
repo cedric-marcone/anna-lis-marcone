@@ -1,0 +1,34 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { periode, traduire } from '../lib/contenus';
+import { langueDe, lien, t } from '../lib/langues';
+/** « recit » : l’exposition a sa page en images. */
+interface Props { exposition: CollectionEntry<'expositions'>; recit?: boolean }
+const { exposition, recit = false } = Astro.props;
+const langue = langueDe(Astro.url);
+const { titre, lieu, debut, fin, lien: site, photos: [photo] } = traduire(exposition.data, langue);
+const adresse = recit ? lien(langue, 'expositions', exposition.id) : site;
+---
+<li>
+  <p class="gris">{periode(langue, debut, fin)}</p>
+  <div>
+    <h3>{adresse ? <a href={adresse}>{titre}</a> : titre}</h3>
+    <p>{lieu}</p>
+    {recit && <a class="lien" href={adresse} aria-label={`${t(langue).voirRecit} : ${titre}`}><span>{t(langue).voirRecit}</span></a>}
+  </div>
+  {recit && photo && (
+    <a class="vignette" href={adresse} tabindex="-1" aria-hidden="true">
+      <Image src={photo.src} alt="" widths={[320, 640, 960]} sizes="(max-width: 800px) 100vw, 320px" style={`view-transition-name:expo-${exposition.id}`} />
+    </a>
+  )}
+</li>
+<style>
+  li { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; gap: 16px 48px; align-items: start; padding: 32px 0; border-top: 1px solid var(--filet); }
+  h3 { margin: 0 0 4px; font-weight: 300; font-size: 32px; line-height: 1.2; }
+  h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .gris { padding-top: 6px; }
+  .lien { margin-top: 8px; }
+  .vignette :global(img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  @media (max-width: 800px) { li { grid-template-columns: minmax(0, 1fr); } .vignette { order: -1; } }
+</style>

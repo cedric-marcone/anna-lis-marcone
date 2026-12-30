@@ -57,3 +57,9 @@ Les textes de l’interface (menus, boutons, formulaire) sont dans `src/lib/lang
 - Convertir les fichiers HEIC de l’iPhone en JPEG avant de les placer dans `src/assets/`.
 - Une collection peut avoir une `imageVerticale`, utilisée sur téléphone quand l’image principale y est trop coupée.
 - La collection `iris-maris.md` est réelle ; sa sculpture, `exemple.md`, attend encore son nom et ses détails.
+
+## Publication
+
+Le site est hébergé par GitHub Pages sur https://anna-lis-marcone.fr. Chaque `git push` sur `main`, ou modification faite depuis GitHub, le reconstruit et le publie (`.github/workflows/publier.yml`), de même qu'une tâche chaque nuit. GitHub suspend cette tâche après 60 jours sans activité sur le dépôt : un e-mail prévient, et un bouton la relance dans l'onglet Actions.
+
+Le jeton Instagram se range dans Settings > Secrets and variables > Actions, sous le nom `INSTAGRAM_TOKEN`.

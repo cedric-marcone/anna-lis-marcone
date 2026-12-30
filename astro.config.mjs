@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // À renseigner quand le nom de domaine sera choisi : site: 'https://…',
+  site: 'https://anna-lis-marcone.fr',
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   image: {
     remotePatterns: [

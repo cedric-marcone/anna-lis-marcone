@@ -36,8 +36,10 @@ const details = [[textes.terre, terre], [textes.dimensions, dimensions], [textes
       <h1>{nom}</h1>
       <div class="texte"><Texte fiche={piece} langue={langue} /></div>
       <dl>{details.map(([cle, v]) => <div><dt>{cle}</dt><dd>{v}</dd></div>)}</dl>
-      {prix && <p class="prix">{prix}</p>}
-      <a class="bouton" href={`${lien(langue, 'contact')}?${vendue ? 'proche' : 'piece'}=${encodeURIComponent(nom)}`}>{vendue ? textes.demanderProche : textes.demander}</a>
+      <div class="achat">
+        {prix && <p class="prix">{prix}</p>}
+        <a class="bouton" href={`${lien(langue, 'contact')}?${vendue ? 'proche' : 'piece'}=${encodeURIComponent(nom)}`}>{vendue ? textes.demanderProche : textes.demander}</a>
+      </div>
     </div>
   </div>
   {voisines.length > 0 && (
@@ -53,7 +55,11 @@ const details = [[textes.terre, terre], [textes.dimensions, dimensions], [textes
   .cadre { background: var(--fond); }
   .cadre :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .fondu :global(img) { mix-blend-mode: multiply; }
-  .fiche { position: sticky; top: var(--entete); padding: 64px clamp(20px, 5vw, 80px); }
+  /* Une fiche plus haute que l’écran défile jusqu’à sa fin avant de se figer (--hauteur : voir le script). */
+  .fiche { position: sticky; top: min(var(--entete), 100svh - var(--hauteur, 0px)); padding: 64px clamp(20px, 5vw, 80px) 0; }
+  /* Le prix et le bouton restent visibles en bas de l’écran, le texte s’efface derrière eux. */
+  .achat { position: sticky; bottom: 0; padding-bottom: 32px; background: var(--blanc); }
+  .achat::before { content: ''; position: absolute; inset: auto 0 100%; height: 36px; background: linear-gradient(rgb(255 255 255 / 0), var(--blanc)); pointer-events: none; }
   h1 { margin: 4px 0 20px; font-size: clamp(44px, 4.2vw, 58px); }
   .texte { margin-bottom: 32px; font-size: 19px; line-height: 1.6; }
   .texte :global(p + p) { margin-top: 1em; }
@@ -63,5 +69,10 @@ const details = [[textes.terre, terre], [textes.dimensions, dimensions], [textes
   .prix { margin-bottom: 20px; font-weight: 300; font-size: 28px; line-height: 1.2; }
   section { padding: 88px 0 40px; }
   h2 { margin-bottom: 40px; padding: 0 var(--marge); text-align: center; }
-  @media (max-width: 900px) { .piece { grid-template-columns: minmax(0, 1fr); } .fiche { position: static; padding: 40px var(--marge) 24px; } }
+  @media (max-width: 900px) { .piece { grid-template-columns: minmax(0, 1fr); } .fiche, .achat { position: static; } .fiche { padding: 40px var(--marge) 24px; } .achat { padding: 0; } .achat::before { content: none; } }
 </style>
+
+<script>
+  const fiche = document.querySelector<HTMLElement>('.fiche')!;
+  new ResizeObserver(() => fiche.style.setProperty('--hauteur', `${fiche.offsetHeight}px`)).observe(fiche);
+</script>

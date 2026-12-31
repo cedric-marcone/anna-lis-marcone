@@ -20,6 +20,7 @@ const titreComplet = titre && titre !== site.nom ? `${titre} | ${site.nom}` : `$
     {/* Dans la page et non dans la feuille de style : si celle-ci arrive trop tard, Chrome annule la transition. */}
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
     <title>{titreComplet}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={titreComplet} />
